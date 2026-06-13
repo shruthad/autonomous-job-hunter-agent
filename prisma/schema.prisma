@@ -1,0 +1,234 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String        @id @default(cuid())
+  name         String
+  email        String        @unique
+  passwordHash String
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  resumes      Resume[]
+  jobs         Job[]
+  applications Application[]
+  activityLogs ActivityLog[]
+}
+
+model Resume {
+  id             String        @id @default(cuid())
+  userId         String
+  label          String
+  content        String
+  targetRole     String?
+  totalExperienceYears Float?
+  sourceFilename String?
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+  user           User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  applications   Application[]
+}
+
+model Job {
+  id                  String          @id @default(cuid())
+  userId              String
+  title               String
+  company             String
+  location            String?
+  link                String?
+  salary              String?
+  description         String
+  summary             String?
+  skills              String          @default("[]")
+  fitScore            Int?
+  fitScoreExplanation String?
+  recommendation      String?
+  atsKeywords         String          @default("[]")
+  createdAt           DateTime        @default(now())
+  updatedAt           DateTime        @updatedAt
+  user                User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  application         Application?
+  skillGaps           SkillGap[]
+  interviewQuestions  InterviewQuestion[]
+}
+
+model Application {
+  id                   String            @id @default(cuid())
+  userId               String
+  jobId                String            @unique
+  resumeId             String?
+  status               String            @default("SAVED")
+  appliedDate          DateTime?
+  followUpDate         DateTime?
+  notes                String?
+  resumeVersion        String?
+  coverLetterVersion   String?
+  createdAt            DateTime          @default(now())
+  updatedAt            DateTime          @updatedAt
+  user                 User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  job                  Job               @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  resume               Resume?           @relation(fields: [resumeId], references: [id], onDelete: SetNull)
+  coverLetters         CoverLetter[]
+}
+
+model CoverLetter {
+  id            String      @id @default(cuid())
+  applicationId String
+  title         String
+  content       String
+  version       String
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+  application   Application @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+}
+
+model InterviewQuestion {
+  id           String           @id @default(cuid())
+  jobId        String
+  category     String
+  question     String
+  sampleAnswer String?
+  createdAt    DateTime         @default(now())
+  job          Job              @relation(fields: [jobId], references: [id], onDelete: Cascade)
+}
+
+model SkillGap {
+  id              String   @id @default(cuid())
+  jobId           String
+  skill           String
+  evidence        String?
+  recommendation  String?
+  createdAt       DateTime @default(now())
+  job             Job      @relation(fields: [jobId], references: [id], onDelete: Cascade)
+}
+
+model ActivityLog {
+  id        String       @id @default(cuid())
+  userId    String
+  type      String
+  message   String
+  metadata  String       @default("{}")
+  createdAt DateTime     @default(now())
+  user      User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model JobSource {
+  id              String         @id @default(cuid())
+  name            String         @unique
+  type            String
+  baseUrl         String?
+  enabled         Boolean        @default(true)
+  config          String         @default("{}")
+  lastFetchedAt   DateTime?
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+  rawJobs         JobRaw[]
+  ingestionLogs   IngestionLog[]
+}
+
+model JobRaw {
+  id              String        @id @default(cuid())
+  sourceId        String
+  externalId      String?
+  sourceUrl       String?
+  contentHash     String        @unique
+  title           String?
+  company         String?
+  location        String?
+  rawPayload      String
+  firstSeenAt     DateTime      @default(now())
+  lastSeenAt      DateTime      @default(now())
+  fetchedAt       DateTime      @default(now())
+  repostCount     Int           @default(0)
+  processingState String        @default("PENDING")
+  source          JobSource     @relation(fields: [sourceId], references: [id], onDelete: Cascade)
+  processed       JobProcessed?
+
+  @@index([sourceId])
+  @@index([lastSeenAt])
+}
+
+model JobProcessed {
+  id                          String   @id @default(cuid())
+  rawJobId                    String   @unique
+  sourceName                  String
+  title                       String
+  company                     String
+  location                    String?
+  url                         String?
+  salary                      String?
+  description                 String
+  normalizedRole              String?
+  detectedSkills              String   @default("[]")
+  locationCategory            String
+  remoteEligibilityScore      Int
+  indiaEligible               Boolean  @default(false)
+  remoteEligibilityExplanation String
+  freshnessScore              Int      @default(100)
+  authenticityScore           Int      @default(70)
+  fakeProbability             Int      @default(30)
+  trustLevel                  String   @default("Likely Real")
+  authenticityExplanation     String   @default("")
+  semanticMatchScore          Int      @default(0)
+  skillMatchPct               Int      @default(0)
+  experienceMatchPct          Int      @default(0)
+  domainMatchPct              Int      @default(0)
+  missingSkills               String   @default("[]")
+  strongestSections           String   @default("[]")
+  weakAreas                   String   @default("[]")
+  duplicateKey                String
+  isDuplicate                 Boolean  @default(false)
+  duplicateOfId               String?
+  firstSeenAt                 DateTime
+  lastSeenAt                  DateTime
+  processedAt                 DateTime @default(now())
+  rawJob                      JobRaw   @relation(fields: [rawJobId], references: [id], onDelete: Cascade)
+
+  @@index([locationCategory])
+  @@index([indiaEligible])
+  @@index([trustLevel])
+  @@index([semanticMatchScore])
+  @@index([duplicateKey])
+  @@index([lastSeenAt])
+}
+
+model VectorMemory {
+  id          String   @id @default(cuid())
+  entityType  String
+  entityId    String
+  textHash    String
+  provider    String   @default("local-hashing")
+  dimensions  Int
+  vector      String
+  metadata    String   @default("{}")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@unique([entityType, entityId])
+  @@index([entityType])
+  @@index([textHash])
+}
+
+model IngestionLog {
+  id             String    @id @default(cuid())
+  sourceId       String?
+  sourceName     String
+  status         String
+  startedAt      DateTime  @default(now())
+  finishedAt     DateTime?
+  fetchedCount   Int       @default(0)
+  insertedCount  Int       @default(0)
+  updatedCount   Int       @default(0)
+  duplicateCount Int       @default(0)
+  errorMessage   String?
+  metadata       String    @default("{}")
+  source         JobSource? @relation(fields: [sourceId], references: [id], onDelete: SetNull)
+
+  @@index([startedAt])
+  @@index([status])
+}

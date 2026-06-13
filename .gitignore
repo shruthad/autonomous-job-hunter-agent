@@ -1,0 +1,61 @@
+# Dependencies
+node_modules/
+
+# Next.js build output
+.next/
+out/
+
+# Environment files and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Local databases and Prisma runtime files
+*.db
+*.db-*
+*.sqlite
+*.sqlite3
+*.sqlite-*
+*.db-journal
+*.sqlite-journal
+dev.db
+dev.db.*
+prisma/dev.db
+prisma/dev.db.*
+
+# User uploads and generated private data
+uploads/
+storage/
+tmp/
+temp/
+*.pdf
+*.docx
+*.doc
+
+# Logs and reports
+*.log
+logs/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+coverage/
+.nyc_output/
+
+# Deployment and local tooling
+.vercel/
+.netlify/
+.turbo/
+.cache/
+*.tsbuildinfo
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json.example

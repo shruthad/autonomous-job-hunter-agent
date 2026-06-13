@@ -1,0 +1,53 @@
+{
+  "name": "autonomous-job-hunter-agent",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "next lint",
+    "db:generate": "prisma generate",
+    "db:migrate": "prisma migrate dev",
+    "db:push": "prisma db push",
+    "db:deploy": "prisma migrate deploy",
+    "db:phase1:intelligence": "node scripts/apply-phase1-intelligence-schema.mjs",
+    "db:phase2:intelligence": "node scripts/apply-phase2-intelligence-schema.mjs",
+    "db:seed": "tsx prisma/seed.ts",
+    "ingest:jobs": "tsx scripts/ingest-jobs.ts",
+    "ingest:scheduler": "tsx scripts/ingest-scheduler.ts",
+    "agent:company-careers": "tsx scripts/run-company-careers-agent.ts",
+    "intelligence:phase2:backfill": "tsx scripts/backfill-phase2-intelligence.ts",
+    "intelligence:prune-low-relevance": "tsx scripts/prune-low-relevance-intelligence-jobs.ts"
+  },
+  "dependencies": {
+    "@prisma/client": "^6.19.3",
+    "bcryptjs": "^2.4.3",
+    "clsx": "^2.1.1",
+    "lucide-react": "^0.468.0",
+    "next": "^14.2.18",
+    "openai": "^4.73.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "recharts": "^2.13.3",
+    "tailwind-merge": "^2.5.4",
+    "zod": "^3.23.8"
+  },
+  "devDependencies": {
+    "@types/bcryptjs": "^2.4.6",
+    "@types/node": "^20.17.6",
+    "@types/react": "^18.3.12",
+    "@types/react-dom": "^18.3.1",
+    "autoprefixer": "^10.4.20",
+    "eslint": "^8.57.1",
+    "eslint-config-next": "^14.2.18",
+    "postcss": "^8.4.49",
+    "prisma": "^6.19.3",
+    "tailwindcss": "^3.4.15",
+    "tsx": "^4.19.2",
+    "typescript": "^5.6.3"
+  },
+  "prisma": {
+    "seed": "tsx prisma/seed.ts"
+  }
+}
